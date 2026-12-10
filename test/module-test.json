@@ -1,0 +1,8 @@
+{
+  "views": [
+    {"view": "hockey", "minModules": 3, "models": ["M456", "M456B", "M477"]}
+  ],
+  "api": [
+    {"path": "/api/hockey", "keys": ["venue", "pick", "positions", "master"]}
+  ]
+}

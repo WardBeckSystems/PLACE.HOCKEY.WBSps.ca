@@ -4,9 +4,9 @@
  * rise all around. The listener is at centre ice and faces the far boards.
  *
  *   where a position stands   Panned as in the ARENA, around the listener. The distance is how LATE (36 × 20 m to the
- *                             stands at 343 m/s, max. approx. 0.1 s; shown while it moves) and how much of the barn (a
+ *                             stands at 343 m/s, at most about 0.1 s; shown while it moves) and how much of the barn (a
  *                             long reverb, more at the boards and the stands) it is heard.
- *   how tall it stands        How loud (flat = OFF … +10 dB).
+ *   how tall it stands        How loud (flat = OFF … +10 decibels).
  *
  * Home positions: the faceoff, the wingers and the defence, the goalies in their creases, the benches, then the crowd.
  * The TAP mixes (PLACE.STAGE.WBSps.ca/rust/venues, /api/hockey) to wbs-hockey-mix. The rack, the faces and the hand are
@@ -14,7 +14,7 @@
  *
  * Why: the user asked for it (user, 2026-12-08: "a gaggle of sports venues").
  *
- * Why a separate file: each place is its own module repo. Used by: src/app.ts (HockeyView).
+ * Why a separate file: each place is its own module repository. Used by: src/app.ts (HockeyView).
  */
 
 import { PlaceView } from '../../../../src/modules/venue/view';
@@ -22,68 +22,68 @@ import type { Draw, V3 } from '../../../../src/modules/venue/set';
 import { sport, line, circle, listener, stands, type Size } from '../../../../src/modules/venue/sport';
 
 /** The size of the place: drawing half sizes, centre and real metres. */
-const S: Size = { A: 12, B: 6.7, ZC: 10, real: [36, 20] };
+const SIZE: Size = { A: 12, B: 6.7, ZC: 10, real: [36, 20] };
 /** The scale: real metres → drawing metres. */
-const K = S.A / 36;
+const SCALE = SIZE.A / 36;
 /** The home positions, in pan coordinates. */
 const HOME: [number, number][] = [
   [0, 0], [-0.3, 0.3], [0.3, 0.3], [-0.3, -0.3], [0.3, -0.3], [-0.78, 0], [0.78, 0], [-0.2, 0.62],
   [0.2, 0.62], [0, -0.62], [-0.55, 0.78], [0, 0.92], [0.55, 0.78], [-0.55, -0.78], [0, -0.92], [0.55, -0.78],
 ];
 /** The rink: 61 × 26 m, with corners of 8.5 m radius. */
-const HX = 30.5 * K, HZ = 13 * K, CR = 8.5 * K;
-/** Gives the outline of the rink at height `y`, made larger by `grow`. */
-const rink = (y = 0, grow = 0): V3[] => {
-  const pts: V3[] = [], hx = HX + grow, hz = HZ + grow, cr = CR + grow;
-  for (const [cx, cz, a0] of [[hx - cr, hz - cr, 0], [hx - cr, -(hz - cr), 90], [-(hx - cr), -(hz - cr), 180], [-(hx - cr), hz - cr, 270]] as const) {
-    for (let i = 0; i <= 8; i++) { const a = ((a0 + (90 * i) / 8) * Math.PI) / 180; pts.push([cx + Math.sin(a) * cr, y, S.ZC + cz + Math.cos(a) * cr]); }
+const HALF_LENGTH = 30.5 * SCALE, HALF_WIDTH = 13 * SCALE, CORNER_RADIUS = 8.5 * SCALE;
+/** Gives the outline of the rink at height `height`, made larger by `grow`. */
+const rink = (height = 0, grow = 0): V3[] => {
+  const points: V3[] = [], halfLength = HALF_LENGTH + grow, halfWidth = HALF_WIDTH + grow, cornerRadius = CORNER_RADIUS + grow;
+  for (const [cornerAcross, cornerDepth, startAngle] of [[halfLength - cornerRadius, halfWidth - cornerRadius, 0], [halfLength - cornerRadius, -(halfWidth - cornerRadius), 90], [-(halfLength - cornerRadius), -(halfWidth - cornerRadius), 180], [-(halfLength - cornerRadius), halfWidth - cornerRadius, 270]] as const) {
+    for (let step = 0; step <= 8; step++) { const angle = ((startAngle + (90 * step) / 8) * Math.PI) / 180; points.push([cornerAcross + Math.sin(angle) * cornerRadius, height, SIZE.ZC + cornerDepth + Math.cos(angle) * cornerRadius]); }
   }
-  return pts;
+  return points;
 };
 
 /** The HOCKEY place. Why: the venue kit draws and pans from it. */
-export const HOCKEY = sport(S, {
+export const HOCKEY = sport(SIZE, {
   key: 'hockey', name: 'HOCKEY', camY: 12, z0: 9, hmax: 3, r: 0.4,
-  fit: [[-S.A * 1.3, 0, S.ZC], [S.A * 1.3, 0, S.ZC], [0, 5, S.ZC + S.B * 1.45], [0, 0, S.ZC - S.B * 1.3]],
-  home: (k) => HOME[k % 16],
-  drawFloor: (d: Draw) => {
-    const { poly, c } = d;
+  fit: [[-SIZE.A * 1.3, 0, SIZE.ZC], [SIZE.A * 1.3, 0, SIZE.ZC], [0, 5, SIZE.ZC + SIZE.B * 1.45], [0, 0, SIZE.ZC - SIZE.B * 1.3]],
+  home: (positionIndex) => HOME[positionIndex % 16],
+  drawFloor: (draw: Draw) => {
+    const { poly: polygon, c: colours } = draw;
     // The stands, the concourse, the boards (far side first), the ice.
-    stands(d, S, 1.15, 1.55, 6, 0.7);
-    poly(rink(0, 1.2), c.floor);
-    const out = rink(0.5, 0), base = rink(0, 0);
-    for (let i = 0; i < out.length; i++) {
-      const j = (i + 1) % out.length;
-      if (base[i][2] + base[j][2] > 2 * S.ZC) poly([base[i], base[j], out[j], out[i]], '#f2f2f2', c.edge);
+    stands(draw, SIZE, 1.15, 1.55, 6, 0.7);
+    polygon(rink(0, 1.2), colours.floor);
+    const boardTop = rink(0.5, 0), base = rink(0, 0);
+    for (let pointIndex = 0; pointIndex < boardTop.length; pointIndex++) {
+      const nextIndex = (pointIndex + 1) % boardTop.length;
+      if (base[pointIndex][2] + base[nextIndex][2] > 2 * SIZE.ZC) polygon([base[pointIndex], base[nextIndex], boardTop[nextIndex], boardTop[pointIndex]], '#f2f2f2', colours.edge);
     }
-    poly(base, '#e6eff5');
+    polygon(base, '#e6eff5');
     // The lines: the centre red line, the blue lines, the goal lines, the circles, the creases.
-    const red = 'rgba(200,16,46,0.85)', blue = 'rgba(0,70,160,0.85)', Z = S.ZC;
-    line(d, [[0, 0, Z - HZ], [0, 0, Z + HZ]], red, 2.4);
-    for (const x of [-9.75 * K, 9.75 * K]) line(d, [[x, 0, Z - HZ], [x, 0, Z + HZ]], blue, 2.6);
-    const gl = (30.5 - 3.35) * K;
-    for (const x of [-gl, gl]) line(d, [[x, 0, Z - HZ + 0.25], [x, 0, Z + HZ - 0.25]], red, 1);
-    line(d, circle(0, Z, 4.57 * K), blue, 1.2, true);
-    for (const x of [-(gl - 6.1 * K), gl - 6.1 * K]) for (const z of [-6.7 * K, 6.7 * K]) line(d, circle(x, Z + z, 4.57 * K), red, 1, true);
-    for (const x of [-gl, gl]) {
-      const s = -Math.sign(x);
-      poly(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI; return [x + s * Math.sin(a) * 1.83 * K, 0.002, Z + Math.cos(a) * 1.83 * K] as V3; }), 'rgba(80,150,220,0.45)');
+    const red = 'rgba(200,16,46,0.85)', blue = 'rgba(0,70,160,0.85)', centreDepth = SIZE.ZC;
+    line(draw, [[0, 0, centreDepth - HALF_WIDTH], [0, 0, centreDepth + HALF_WIDTH]], red, 2.4);
+    for (const lineAcross of [-9.75 * SCALE, 9.75 * SCALE]) line(draw, [[lineAcross, 0, centreDepth - HALF_WIDTH], [lineAcross, 0, centreDepth + HALF_WIDTH]], blue, 2.6);
+    const goalLine = (30.5 - 3.35) * SCALE;
+    for (const lineAcross of [-goalLine, goalLine]) line(draw, [[lineAcross, 0, centreDepth - HALF_WIDTH + 0.25], [lineAcross, 0, centreDepth + HALF_WIDTH - 0.25]], red, 1);
+    line(draw, circle(0, centreDepth, 4.57 * SCALE), blue, 1.2, true);
+    for (const circleAcross of [-(goalLine - 6.1 * SCALE), goalLine - 6.1 * SCALE]) for (const circleDepth of [-6.7 * SCALE, 6.7 * SCALE]) line(draw, circle(circleAcross, centreDepth + circleDepth, 4.57 * SCALE), red, 1, true);
+    for (const goalAcross of [-goalLine, goalLine]) {
+      const inward = -Math.sign(goalAcross);
+      polygon(Array.from({ length: 13 }, (_, step) => { const angle = (step / 12) * Math.PI; return [goalAcross + inward * Math.sin(angle) * 1.83 * SCALE, 0.002, centreDepth + Math.cos(angle) * 1.83 * SCALE] as V3; }), 'rgba(80,150,220,0.45)');
       // The net, with red pipes.
-      const nx = x - s * 0.5 * K;
-      line(d, [[nx, 0, Z - 0.9 * K], [nx, 1.22 * K * 1.6, Z - 0.9 * K], [nx, 1.22 * K * 1.6, Z + 0.9 * K], [nx, 0, Z + 0.9 * K]], '#c8102e', 2);
+      const netAcross = goalAcross - inward * 0.5 * SCALE;
+      line(draw, [[netAcross, 0, centreDepth - 0.9 * SCALE], [netAcross, 1.22 * SCALE * 1.6, centreDepth - 0.9 * SCALE], [netAcross, 1.22 * SCALE * 1.6, centreDepth + 0.9 * SCALE], [netAcross, 0, centreDepth + 0.9 * SCALE]], '#c8102e', 2);
     }
     // The near boards, low so that you can see over them.
-    for (let i = 0; i < out.length; i++) {
-      const j = (i + 1) % out.length;
-      if (base[i][2] + base[j][2] <= 2 * S.ZC) poly([base[i], base[j], [base[j][0], 0.25, base[j][2]], [base[i][0], 0.25, base[i][2]]], 'rgba(242,242,242,0.6)', c.edge);
+    for (let pointIndex = 0; pointIndex < boardTop.length; pointIndex++) {
+      const nextIndex = (pointIndex + 1) % boardTop.length;
+      if (base[pointIndex][2] + base[nextIndex][2] <= 2 * SIZE.ZC) polygon([base[pointIndex], base[nextIndex], [base[nextIndex][0], 0.25, base[nextIndex][2]], [base[pointIndex][0], 0.25, base[pointIndex][2]]], 'rgba(242,242,242,0.6)', colours.edge);
     }
-    listener(d, 0, S.ZC, S.ZC + S.B * 1.08);
+    listener(draw, 0, SIZE.ZC, SIZE.ZC + SIZE.B * 1.08);
   },
 }, 1.18, 4.5);
 
 /** The HOCKEY view: the venue kit with this place. Why: src/app.ts builds it. */
 export class HockeyView extends PlaceView {
-  constructor(el: HTMLElement) {
-    super(el, HOCKEY, 'M456 HOCKEY: the rink in its barn, the listener at centre ice. The angle round the listener is where it is heard from, how far away how late and how much of the barn, how tall how loud. Drag a column to move it, drag its top (or the wheel) for its level');
+  constructor(element: HTMLElement) {
+    super(element, HOCKEY, 'M456 HOCKEY: the rink in its barn, the listener at centre ice. The angle round the listener is where it is heard from, how far away how late and how much of the barn, how tall how loud. Drag a column to move it, drag its top (or the wheel) for its level');
   }
 }

@@ -43,11 +43,11 @@ const rink = (height = 0, grow = 0): V3[] => {
 
 /** The HOCKEY place. Why: the venue kit draws and pans from it. */
 export const HOCKEY = sport(SIZE, {
-  key: 'hockey', name: 'HOCKEY', camY: 12, z0: 9, hmax: 3, r: 0.4,
+  key: 'hockey', name: 'HOCKEY', cameraHeight: 12, cameraDepth: 9, hmax: 3, radius: 0.4,
   fit: [[-SIZE.A * 1.3, 0, SIZE.ZC], [SIZE.A * 1.3, 0, SIZE.ZC], [0, 5, SIZE.ZC + SIZE.B * 1.45], [0, 0, SIZE.ZC - SIZE.B * 1.3]],
   home: (positionIndex) => HOME[positionIndex % 16],
   drawFloor: (draw: Draw) => {
-    const { poly: polygon, c: colours } = draw;
+    const { polygon: polygon, colours: colours } = draw;
     // The stands, the concourse, the boards (far side first), the ice.
     stands(draw, SIZE, 1.15, 1.55, 6, 0.7);
     polygon(rink(0, 1.2), colours.floor);

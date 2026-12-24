@@ -22,9 +22,9 @@ import type { Draw, V3 } from '../../../../src/modules/venue/set';
 import { sport, line, circle, listener, stands, type Size } from '../../../../src/modules/venue/sport';
 
 /** The size of the place: drawing half sizes, centre and real metres. */
-const SIZE: Size = { A: 12, B: 6.7, ZC: 10, real: [36, 20] };
+const SIZE: Size = { halfAcross: 12, halfAhead: 6.7, centreAhead: 10, real: [36, 20] };
 /** The scale: real metres → drawing metres. */
-const SCALE = SIZE.A / 36;
+const SCALE = SIZE.halfAcross / 36;
 /** The home positions, in pan coordinates. */
 const HOME: [number, number][] = [
   [0, 0], [-0.3, 0.3], [0.3, 0.3], [-0.3, -0.3], [0.3, -0.3], [-0.78, 0], [0.78, 0], [-0.2, 0.62],
@@ -36,7 +36,7 @@ const HALF_LENGTH = 30.5 * SCALE, HALF_WIDTH = 13 * SCALE, CORNER_RADIUS = 8.5 *
 const rink = (height = 0, grow = 0): V3[] => {
   const points: V3[] = [], halfLength = HALF_LENGTH + grow, halfWidth = HALF_WIDTH + grow, cornerRadius = CORNER_RADIUS + grow;
   for (const [cornerAcross, cornerDepth, startAngle] of [[halfLength - cornerRadius, halfWidth - cornerRadius, 0], [halfLength - cornerRadius, -(halfWidth - cornerRadius), 90], [-(halfLength - cornerRadius), -(halfWidth - cornerRadius), 180], [-(halfLength - cornerRadius), halfWidth - cornerRadius, 270]] as const) {
-    for (let step = 0; step <= 8; step++) { const angle = ((startAngle + (90 * step) / 8) * Math.PI) / 180; points.push([cornerAcross + Math.sin(angle) * cornerRadius, height, SIZE.ZC + cornerDepth + Math.cos(angle) * cornerRadius]); }
+    for (let step = 0; step <= 8; step++) { const angle = ((startAngle + (90 * step) / 8) * Math.PI) / 180; points.push([cornerAcross + Math.sin(angle) * cornerRadius, height, SIZE.centreAhead + cornerDepth + Math.cos(angle) * cornerRadius]); }
   }
   return points;
 };
@@ -44,7 +44,7 @@ const rink = (height = 0, grow = 0): V3[] => {
 /** The HOCKEY place. Why: the venue kit draws and pans from it. */
 export const HOCKEY = sport(SIZE, {
   key: 'hockey', name: 'HOCKEY', cameraHeight: 12, cameraDepth: 9, hmax: 3, radius: 0.4,
-  fit: [[-SIZE.A * 1.3, 0, SIZE.ZC], [SIZE.A * 1.3, 0, SIZE.ZC], [0, 5, SIZE.ZC + SIZE.B * 1.45], [0, 0, SIZE.ZC - SIZE.B * 1.3]],
+  fit: [[-SIZE.halfAcross * 1.3, 0, SIZE.centreAhead], [SIZE.halfAcross * 1.3, 0, SIZE.centreAhead], [0, 5, SIZE.centreAhead + SIZE.halfAhead * 1.45], [0, 0, SIZE.centreAhead - SIZE.halfAhead * 1.3]],
   home: (positionIndex) => HOME[positionIndex % 16],
   drawFloor: (draw: Draw) => {
     const { polygon: polygon, colours: colours } = draw;
@@ -54,11 +54,11 @@ export const HOCKEY = sport(SIZE, {
     const boardTop = rink(0.5, 0), base = rink(0, 0);
     for (let pointIndex = 0; pointIndex < boardTop.length; pointIndex++) {
       const nextIndex = (pointIndex + 1) % boardTop.length;
-      if (base[pointIndex][2] + base[nextIndex][2] > 2 * SIZE.ZC) polygon([base[pointIndex], base[nextIndex], boardTop[nextIndex], boardTop[pointIndex]], '#f2f2f2', colours.edge);
+      if (base[pointIndex][2] + base[nextIndex][2] > 2 * SIZE.centreAhead) polygon([base[pointIndex], base[nextIndex], boardTop[nextIndex], boardTop[pointIndex]], '#f2f2f2', colours.edge);
     }
     polygon(base, '#e6eff5');
     // The lines: the centre red line, the blue lines, the goal lines, the circles, the creases.
-    const red = 'rgba(200,16,46,0.85)', blue = 'rgba(0,70,160,0.85)', centreDepth = SIZE.ZC;
+    const red = 'rgba(200,16,46,0.85)', blue = 'rgba(0,70,160,0.85)', centreDepth = SIZE.centreAhead;
     line(draw, [[0, 0, centreDepth - HALF_WIDTH], [0, 0, centreDepth + HALF_WIDTH]], red, 2.4);
     for (const lineAcross of [-9.75 * SCALE, 9.75 * SCALE]) line(draw, [[lineAcross, 0, centreDepth - HALF_WIDTH], [lineAcross, 0, centreDepth + HALF_WIDTH]], blue, 2.6);
     const goalLine = (30.5 - 3.35) * SCALE;
@@ -75,9 +75,9 @@ export const HOCKEY = sport(SIZE, {
     // The near boards, low so that you can see over them.
     for (let pointIndex = 0; pointIndex < boardTop.length; pointIndex++) {
       const nextIndex = (pointIndex + 1) % boardTop.length;
-      if (base[pointIndex][2] + base[nextIndex][2] <= 2 * SIZE.ZC) polygon([base[pointIndex], base[nextIndex], [base[nextIndex][0], 0.25, base[nextIndex][2]], [base[pointIndex][0], 0.25, base[pointIndex][2]]], 'rgba(242,242,242,0.6)', colours.edge);
+      if (base[pointIndex][2] + base[nextIndex][2] <= 2 * SIZE.centreAhead) polygon([base[pointIndex], base[nextIndex], [base[nextIndex][0], 0.25, base[nextIndex][2]], [base[pointIndex][0], 0.25, base[pointIndex][2]]], 'rgba(242,242,242,0.6)', colours.edge);
     }
-    listener(draw, 0, SIZE.ZC, SIZE.ZC + SIZE.B * 1.08);
+    listener(draw, 0, SIZE.centreAhead, SIZE.centreAhead + SIZE.halfAhead * 1.08);
   },
 }, 1.18, 4.5);
 

@@ -42,8 +42,9 @@ const rink = (height = 0, grow = 0): V3[] => {
 };
 
 /** The logos painted on the ice (user, 2026-12-25: "on the ice should be the logos of Ward beck leitch mccurdy"): each its
- *  picture, where its middle is from centre ice (across, ahead) and its half sizes, in drawing metres. */
-const ICE_LOGOS = ([['wbs-ca-badge.svg', 0, 2.7, 2, 0.8], ['favicon-leitch.svg', -6.2, 0, 0.8, 0.8], ['mccurdy-badge.svg', 6.2, 0, 2, 0.8]] as const)
+ *  picture, where its middle is from centre ice (across, ahead) and its half sizes, in drawing metres. Each is narrower
+ *  than a circle of the ice, 1.5 in radius (user, 2026-12-25: "logos on ice should be small er than the cicles"). */
+const ICE_LOGOS = ([['wbs-ca-badge.svg', 0, 2.3, 0.6, 0.24], ['favicon-leitch.svg', -6.2, 0, 0.35, 0.35], ['mccurdy-badge.svg', 6.2, 0, 0.6, 0.24]] as const)
   .map(([file, across, ahead, halfWide, halfDeep]) => {
     const picture = new Image();
     picture.onload = () => window.dispatchEvent(new Event('resize')); // the rink is drawn again, with it
@@ -59,10 +60,11 @@ function paintLogos(draw: Draw): void {
     const [left, top] = project([across - halfWide, 0, depth + halfDeep]), [right, rightTop] = project([across + halfWide, 0, depth + halfDeep]);
     const [nearLeft, bottom] = project([across - halfWide, 0, depth - halfDeep]);
     context.save();
-    context.transform((right - left) / picture.naturalWidth, (rightTop - top) / picture.naturalWidth,
-      (nearLeft - left) / picture.naturalHeight, (bottom - top) / picture.naturalHeight, left, top);
+    // the picture is drawn one by one and stretched to its place: an SVG (Scalable Vector Graphics) without a size of
+    // its own draws larger than the size it names
+    context.transform(right - left, rightTop - top, nearLeft - left, bottom - top, left, top);
     context.globalAlpha = 0.85;
-    context.drawImage(picture, 0, 0);
+    context.drawImage(picture, 0, 0, 1, 1);
     context.restore();
   }
 }

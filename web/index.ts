@@ -41,6 +41,32 @@ const rink = (height = 0, grow = 0): V3[] => {
   return points;
 };
 
+/** The logos painted on the ice (user, 2026-12-25: "on the ice should be the logos of Ward beck leitch mccurdy"): each its
+ *  picture, where its middle is from centre ice (across, ahead) and its half sizes, in drawing metres. */
+const ICE_LOGOS = ([['wbs-ca-badge.svg', 0, 2.7, 2, 0.8], ['favicon-leitch.svg', -6.2, 0, 0.8, 0.8], ['mccurdy-badge.svg', 6.2, 0, 2, 0.8]] as const)
+  .map(([file, across, ahead, halfWide, halfDeep]) => {
+    const picture = new Image();
+    picture.onload = () => window.dispatchEvent(new Event('resize')); // the rink is drawn again, with it
+    picture.src = file;
+    return { picture, across, ahead, halfWide, halfDeep };
+  });
+/** Paints the logos flat on the ice, as the camera sees it. */
+function paintLogos(draw: Draw): void {
+  const { context, project } = draw;
+  for (const { picture, across, ahead, halfWide, halfDeep } of ICE_LOGOS) {
+    if (!picture.complete || !picture.naturalWidth) continue;
+    const depth = SIZE.centreAhead + ahead;
+    const [left, top] = project([across - halfWide, 0, depth + halfDeep]), [right, rightTop] = project([across + halfWide, 0, depth + halfDeep]);
+    const [nearLeft, bottom] = project([across - halfWide, 0, depth - halfDeep]);
+    context.save();
+    context.transform((right - left) / picture.naturalWidth, (rightTop - top) / picture.naturalWidth,
+      (nearLeft - left) / picture.naturalHeight, (bottom - top) / picture.naturalHeight, left, top);
+    context.globalAlpha = 0.85;
+    context.drawImage(picture, 0, 0);
+    context.restore();
+  }
+}
+
 /** The HOCKEY place. Why: the venue kit draws and pans from it. */
 export const HOCKEY = sport(SIZE, {
   key: 'hockey', name: 'HOCKEY', cameraHeight: 12, cameraDepth: 9, hmax: 3, radius: 0.4,
@@ -57,6 +83,7 @@ export const HOCKEY = sport(SIZE, {
       if (base[pointIndex][2] + base[nextIndex][2] > 2 * SIZE.centreAhead) polygon([base[pointIndex], base[nextIndex], boardTop[nextIndex], boardTop[pointIndex]], '#f2f2f2', colours.edge);
     }
     polygon(base, '#e6eff5');
+    paintLogos(draw); // under the lines, as paint under the ice
     // The lines: the centre red line, the blue lines, the goal lines, the circles, the creases.
     const red = 'rgba(200,16,46,0.85)', blue = 'rgba(0,70,160,0.85)', centreDepth = SIZE.centreAhead;
     line(draw, [[0, 0, centreDepth - HALF_WIDTH], [0, 0, centreDepth + HALF_WIDTH]], red, 2.4);

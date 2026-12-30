@@ -9,7 +9,7 @@
  *   how tall it stands        How loud (flat = OFF … +10 decibels).
  *
  * Home positions: the faceoff, the wingers and the defence, the goalies in their creases, the benches, then the crowd.
- * The TAP mixes (SUB MODULE - PLACE.STAGE.WBSps.ca/rust/venues, /api/hockey) to wbs-hockey-mix. The rack, the faces and the hand are
+ * The TAP mixes (SUB MODULE - ENGINE.PLACE.WBSps.ca/rust/venues, /api/hockey) to wbs-hockey-mix. The rack, the faces and the hand are
  * the venue kit (src/modules/venue, with sport.ts, the common part of the sports). This file is the place.
  *
  * Why: the user asked for it (user, 2026-12-08: "a gaggle of sports venues").
